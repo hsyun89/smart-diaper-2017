@@ -1,39 +1,39 @@
-# 스마트 기저귀: 배변 알림 시스템
+# Smart Diaper: A Bowel Movement Alert System
 
-기저귀에 붙이는 센서가 소변·대변을 감지하면 블루투스로 스마트폰에 알림을 보내는 시스템입니다.
-동국대학교 2017년 2학기 팀 프로젝트(팀 Garry, 4명)로 만들었고, **2017 겨울 ICIP & 캡스톤디자인 결과발표회에서 우수상**을 받았습니다.
+A sensor attached to a diaper detects urine or stool and sends an alert to a smartphone over Bluetooth.
+Built as a team project (team Garry, 4 members) in the second semester of 2017 at Dongguk University. It won an **Excellence Award at the Winter 2017 ICIP & Capstone Design Exhibition**.
 
-![결과발표회 전시](docs/exhibit.jpg)
+![At the exhibition](docs/exhibit.jpg)
 
-## 어떻게 동작하나
+## How it works
 
-1. **기준값 잡기**: 전원을 켜고 1분 뒤 온도·습도를 4초 간격으로 20번 재서 평균을 기준값으로 삼습니다. 30분마다 기준값을 다시 잡아 실내 온도 변화를 따라갑니다.
-2. **젖음 감지**: 5분이 지나면 계속 다시 재서, 습도가 기준보다 20% 이상 오르고 온도도 함께 오르면 배변으로 봅니다.
-   온도 기준은 실내 온도에 따라 다르게 잡았습니다(22℃ 이하 15%, 22~26℃ 8%, 26℃ 이상 3%).
-3. **대변·소변 구분**: 젖음이 감지되면 그때만 가스(VOC) 센서를 켜서 값을 읽습니다. 기준값을 넘으면 대변(`1`), 아니면 소변(`0`)으로 보냅니다.
-4. **알림과 기록**: 안드로이드 앱이 블루투스로 `0`/`1`을 받아 알림을 띄우고, 배변 기록을 서버(PHP·MySQL)에 저장해 달력으로 보여 줍니다.
-5. **전력 아끼기**: 가스 센서는 필요할 때만 켜고, 측정 사이에는 워치독 타이머로 보드를 절전 모드(`SLEEP_MODE_PWR_DOWN`)에 둡니다.
+1. **Baseline**: One minute after power-on, the board reads temperature and humidity 20 times at 4-second intervals and uses the average as the baseline. The baseline is reset every 30 minutes to follow changes in room temperature.
+2. **Wetness detection**: After 5 minutes it keeps measuring. If humidity rises 20% or more above the baseline and temperature also rises, it counts as a bowel movement.
+   The temperature threshold depends on room temperature (15% at 22℃ or below, 8% at 22–26℃, 3% at 26℃ or above).
+3. **Stool or urine**: Only when wetness is detected does the board turn on the gas (VOC) sensor and read it. Above the threshold it sends stool (`1`), otherwise urine (`0`).
+4. **Alerts and history**: The Android app receives `0`/`1` over Bluetooth and shows an alert. It stores each event on a server (PHP, MySQL) and shows the history on a calendar.
+5. **Power saving**: The gas sensor is on only when needed, and between readings a watchdog timer puts the board into sleep mode (`SLEEP_MODE_PWR_DOWN`).
 
-## 구성
+## Components
 
-| 부분 | 내용 |
+| Part | Details |
 |---|---|
-| 센서 보드 | Arduino 호환 DFRobot Bluno(BLE 내장), 온습도 센서 DHT11·DHT22, 가스 센서 MiCS-5524 |
-| 앱 | 안드로이드(Java): 블루투스 연결, 배변 알림, 달력 기록, 아기 프로필 |
-| 서버 | PHP + MySQL: 프로필(`profile.sql`)과 배변 기록(`digest.sql`) 저장 |
-| 케이스 | 3D 프린팅한 토끼 모양 케이스(`TOKI*.stl`) |
+| Sensor board | Arduino-compatible DFRobot Bluno (built-in BLE), DHT11 and DHT22 temperature/humidity sensors, MiCS-5524 gas sensor |
+| App | Android (Java): Bluetooth connection, alerts, calendar history, baby profile |
+| Server | PHP + MySQL: stores profiles (`profile.sql`) and events (`digest.sql`) |
+| Case | 3D-printed rabbit-shaped case (`TOKI*.stl`) |
 
-![센서 보드](앞면.jpg)
+![Sensor board](앞면.jpg)
 
-## 파일 안내
+## Files
 
-수업 중 쓰던 파일을 그대로 올려서 루트에 섞여 있습니다. 주요 파일은 이렇습니다.
+The files were uploaded as they were used during the course, so they are mixed together in the root. The main ones:
 
-| 파일 | 내용 |
+| File | Contents |
 |---|---|
-| `sensor_final.ino` | 최종 센서 코드(감지 로직, 절전) |
-| `Bluno_*.java` | BLE(Bluno) 버전 안드로이드 앱 |
-| `HC06_*.java` | 블루투스 클래식(HC-06) 버전 안드로이드 앱 |
-| `profile.sql`, `digest.sql` | 서버 DB 스키마와 테스트 데이터 |
-| `TOKI*.stl`, `*.makerbot` | 3D 프린팅 케이스 모델 |
-| `*.hwp`, `*.pptx`, `*.jpg` | 보고서, 발표 자료, 제작 사진 |
+| `sensor_final.ino` | Final sensor code (detection logic, power saving) |
+| `Bluno_*.java` | Android app, BLE (Bluno) version |
+| `HC06_*.java` | Android app, classic Bluetooth (HC-06) version |
+| `profile.sql`, `digest.sql` | Server DB schema and test data |
+| `TOKI*.stl`, `*.makerbot` | 3D-printed case models |
+| `*.hwp`, `*.pptx`, `*.jpg` | Report, presentation slides, build photos (in Korean) |
